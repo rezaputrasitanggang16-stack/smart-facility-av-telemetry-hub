@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid cols-4">
+  <div class="card">
+    <h2>Beban PoE Meraki</h2>
+    <div class="kpi" id="kPoe">-</div>
+    <div class="muted" id="kVlan">VLAN: -</div>
+    <div class="bar"><span id="poeBar" style="width:0%"></span></div>
+  </div>
+  <div class="card">
+    <h2>Suhu Intake Rak</h2>
+    <div class="kpi" id="kTemp">-</div>
+    <div id="kGree">-</div>
+  </div>
+  <div class="card">
+    <h2>Pintu &amp; CCTV</h2>
+    <div class="kpi" id="kDoor">-</div>
+    <div class="muted" id="kCam">-</div>
+  </div>
+  <div class="card">
+    <h2>Integritas Audit</h2>
+    <div class="kpi" id="kChain">-</div>
+    <div class="muted" id="kChainCount">-</div>
+  </div>
+</section>
+
+<section class="grid cols-2">
+  <div class="card">
+    <h2>Tren Suhu Ruang Server (°C)</h2>
+    <svg id="tempChart" class="spark" viewBox="0 0 460 110"></svg>
+  </div>
+  <div class="card">
+    <h2>Tren Konsumsi Daya PoE (W)</h2>
+    <svg id="poeChart" class="spark" viewBox="0 0 460 110"></svg>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Kejadian Terbaru</h2>
+  <table>
+    <thead><tr><th>Waktu (UTC)</th><th>Sumber</th><th>Level</th><th>Pesan</th></tr></thead>
+    <tbody id="recentLogs"></tbody>
+  </table>
+</section>
+
+<script>
+window.renderPage = (d) => {
+  const pct = Math.min(100, Math.round((d.meraki.poe_draw_watts / d.meraki.poe_budget_watts) * 100));
+  document.getElementById('kPoe').textContent = `${d.meraki.poe_draw_watts} W`;
+  document.getElementById('kVlan').textContent = `${pct}% dari ${d.meraki.poe_budget_watts}W · VLAN ${d.meraki.vlans.join(', ')}`;
+  document.getElementById('poeBar').style.width = `${pct}%`;
+
+  document.getElementById('kTemp').textContent = `${d.environment.rack_temp_c} °C`;
+  const gClass = d.environment.gree_mode === 'TURBO_FAILSAFE' ? 'crit' : 'ok';
+  document.getElementById('kGree').innerHTML = `<span class="pill ${gClass}">${d.environment.gree_mode}</span> <span class="muted">${d.environment.humidity_pct}% RH</span>`;
+
+  document.getElementById('kDoor').textContent = d.access_door.locked ? 'LOCKED' : 'ALERT';
+  const tampered = Object.values(d.cameras).filter(c => c.tamper).length;
+  document.getElementById('kCam').textContent = tampered ? `${tampered} kamera ditandai TAMPER` : 'Semua stream Hikvision normal';
+
+  document.getElementById('kChain').textContent = d.chain_status.valid ? 'VERIFIED' : 'BROKEN';
+  document.getElementById('kChainCount').textContent = `${d.chain_status.checked} blok SHA-256 tervalidasi`;
+
+  drawSparkline('tempChart', d.history.temp, '#f97316', 18, 32);
+  drawSparkline('poeChart', d.history.poe, '#38bdf8', 0, 200);
+
+  document.getElementById('recentLogs').innerHTML = d.audit_chain.slice(0, 6).map(e => {
+    const cls = e.severity === 'CRITICAL' ? 'crit' : (e.severity === 'WARNING' ? 'warn' : 'ok');
+    return `<tr><td><code>${e.ts.slice(11, 19)}</code></td><td>${e.source}</td><td><span class="pill ${cls}">${e.severity}</span></td><td>${e.message}</td></tr>`;
+  }).join('');
+};
+</script>
+{% endblock %}

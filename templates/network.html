@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Matriks Port Cisco-Meraki-MS225-48FP &amp; Uplink MR46</h2>
+  <table>
+    <thead><tr><th>Port</th><th>VLAN</th><th>Perangkat Terhubung</th><th>Link</th><th>PoE</th><th>Status</th><th>Kontrol</th></tr></thead>
+    <tbody id="portRows"></tbody>
+  </table>
+</section>
+<script>
+window.renderPage = (d) => {
+  document.getElementById('portRows').innerHTML = d.meraki.ports.map(p => `
+    <tr>
+      <td><code>${p.port}</code></td>
+      <td>${p.vlan}</td>
+      <td>${p.device}</td>
+      <td>${p.link}</td>
+      <td>${p.enabled ? p.watts.toFixed(1) : '0.0'} W</td>
+      <td><span class="pill ${p.enabled ? 'ok' : 'crit'}">${p.enabled ? 'UP' : 'ADMIN DOWN'}</span></td>
+      <td><button onclick="togglePort('${p.port}')">${p.enabled ? 'Shutdown' : 'Enable'}</button></td>
+    </tr>
+  `).join('');
+};
+</script>
+{% endblock %}

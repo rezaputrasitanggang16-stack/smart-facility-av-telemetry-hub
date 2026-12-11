@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Endpoint Kolaborasi &amp; Display (VLAN 40)</h2>
+  <table>
+    <thead><tr><th>Perangkat</th><th>Lokasi</th><th>Status</th><th>Jitter</th><th>Packet Loss</th><th>Firmware</th><th>Aksi</th></tr></thead>
+    <tbody id="avTable"></tbody>
+  </table>
+</section>
+<script>
+window.renderPage = (d) => {
+  document.getElementById('avTable').innerHTML = Object.entries(d.av_endpoints).map(([name, ep]) => `
+    <tr>
+      <td><strong>${name}</strong></td>
+      <td>${ep.room}</td>
+      <td><span class="pill ${ep.status === 'REBOOTING' ? 'warn' : 'ok'}">${ep.status}</span></td>
+      <td>${ep.jitter_ms} ms</td>
+      <td>${ep.loss_pct}%</td>
+      <td><code>${ep.fw}</code></td>
+      <td><button class="primary" onclick="bouncePoe('${name}')">PoE Bounce</button></td>
+    </tr>
+  `).join('');
+};
+</script>
+{% endblock %}

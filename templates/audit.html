@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" style="margin-bottom:16px;">
+  <h2>Status Verifikasi Kriptografis</h2>
+  <div id="verifyBanner" class="muted">Memeriksa rantai hash...</div>
+</section>
+<section class="card">
+  <h2>Hash-Chained Audit Ledger (SHA-256)</h2>
+  <table>
+    <thead><tr><th>Waktu (UTC)</th><th>Sumber</th><th>Level</th><th>Pesan</th><th>Prev Hash</th><th>Hash</th></tr></thead>
+    <tbody id="fullAudit"></tbody>
+  </table>
+</section>
+<script>
+window.renderPage = (d) => {
+  const ok = d.chain_status.valid;
+  document.getElementById('verifyBanner').innerHTML = `<span class="pill ${ok ? 'ok' : 'crit'}">${ok ? 'CHAIN VALID' : 'CHAIN TAMPERED'}</span> Total ${d.chain_status.checked} entri berurutan diperiksa.`;
+  document.getElementById('fullAudit').innerHTML = d.audit_chain.map(e => {
+    const cls = e.severity === 'CRITICAL' ? 'crit' : (e.severity === 'WARNING' ? 'warn' : 'ok');
+    return `<tr><td><code>${e.ts}</code></td><td>${e.source}</td><td><span class="pill ${cls}">${e.severity}</span></td><td>${e.message}</td><td><code>${e.prev_hash.slice(0, 10)}..</code></td><td><code>${e.hash.slice(0, 12)}..</code></td></tr>`;
+  }).join('');
+};
+</script>
+{% endblock %}

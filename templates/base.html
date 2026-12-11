@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }} · Facility & AV Telemetry Hub</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #131e33;
+      --border: #20304d;
+      --text: #e6eefc;
+      --muted: #8ea1c0;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top right, #112240 0%, var(--bg) 48%); color: var(--text); min-height: 100vh; display: flex; }
+    aside { width: 248px; flex-shrink: 0; background: rgba(10, 16, 30, 0.94); border-right: 1px solid var(--border); padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+    .brand { padding: 6px 10px 16px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .brand-title { font-weight: 700; font-size: 0.98rem; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+    nav a { display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: var(--muted); padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; transition: 0.15s ease; border: 1px solid transparent; }
+    nav a:hover { color: var(--text); background: rgba(56, 189, 248, 0.08); }
+    nav a.active { color: #e0f2fe; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); font-weight: 600; }
+    .side-foot { margin-top: auto; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; font-size: 0.76rem; color: var(--muted); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--ok); margin-right: 6px; box-shadow: 0 0 8px var(--ok); }
+    main { flex: 1; padding: 24px 28px; max-width: 1380px; width: 100%; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 1.38rem; font-weight: 700; }
+    .subtitle { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 13px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; transition: 0.15s ease; }
+    button:hover { border-color: var(--accent); background: #192946; }
+    button.danger { border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    button.danger:hover { background: rgba(127, 29, 29, 0.55); }
+    button.primary { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    .grid { display: grid; gap: 16px; margin-bottom: 18px; }
+    .cols-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .cols-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card { background: linear-gradient(180deg, rgba(19, 30, 51, 0.86), rgba(12, 19, 34, 0.92)); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+    .card h2 { margin: 0 0 10px; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.06em; color: #93c5fd; }
+    .kpi { font-size: 1.72rem; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 6px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .bar { height: 7px; border-radius: 999px; background: #1c2942; overflow: hidden; margin-top: 10px; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width 0.3s ease; }
+    .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .pill.ok { background: rgba(20, 83, 45, 0.55); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .pill.warn { background: rgba(120, 53, 15, 0.55); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
+    .pill.crit { background: rgba(127, 29, 29, 0.65); color: #fecaca; border-color: rgba(239, 68, 68, 0.5); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(32, 48, 77, 0.7); }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    code { color: #7dd3fc; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    svg.spark { width: 100%; height: 120px; display: block; margin-top: 6px; }
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px; }
+      .side-foot { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-title">Facility &amp; AV NOC</div>
+      <div class="brand-sub">Simulated Enterprise Stack</div>
+    </div>
+    <nav>
+      <a href="/" class="{{ 'active' if page == 'overview' }}">Ringkasan</a>
+      <a href="/network" class="{{ 'active' if page == 'network' }}">Meraki &amp; PoE</a>
+      <a href="/security" class="{{ 'active' if page == 'security' }}">CCTV &amp; AccessDoor</a>
+      <a href="/av" class="{{ 'active' if page == 'av' }}">Ruang Rapat &amp; AV</a>
+      <a href="/audit" class="{{ 'active' if page == 'audit' }}">Audit SHA-256</a>
+    </nav>
+    <div class="side-foot">
+      <div><span class="dot"></span>Engine Aktif (3s poll)</div>
+      <div id="sideClock" style="margin-top:6px;">UTC --:--:--</div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>{{ title }}</h1>
+        <div class="subtitle">Cisco Meraki MS225/MR46 · Hikvision · AccessDoor · Gree Server · HP Poly · Huawei IdeaHub S2 · TV Miracast</div>
+      </div>
+      <div class="actions">
+        <button class="danger" onclick="sendFault('thermal_spike')">Panas Rak</button>
+        <button class="danger" onclick="sendFault('door_forced')">Pintu Paksa</button>
+        <button class="primary" onclick="sendFault('lockdown')">Lockdown &amp; Reset</button>
+      </div>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    function drawSparkline(id, values, stroke, minVal, maxVal) {
+      const el = document.getElementById(id);
+      if (!el || !values.length) return;
+      const w = 460, h = 110, pad = 10;
+      const span = Math.max(1, maxVal - minVal);
+      const pts = values.map((v, i) => {
+        const x = pad + (i * (w - pad * 2)) / Math.max(1, values.length - 1);
+        const y = h - pad - ((v - minVal) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const area = `${pad},${h - pad} ${pts} ${w - pad},${h - pad}`;
+      el.innerHTML = `
+        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="#1e2d4a" stroke-dasharray="4 4"/>
+        <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="#1e2d4a" stroke-dasharray="4 4"/>
+        <polygon points="${area}" fill="${stroke}" fill-opacity="0.14"/>
+        <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+    async function sendFault(name) {
+      await fetch(`/api/fault/${name}`, { method: 'POST' });
+      if (window.loadPage) await window.loadPage();
+    }
+    async function bouncePoe(target) {
+      await fetch('/api/meraki/poe-bounce', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target })
+      });
+      if (window.loadPage) await window.loadPage();
+    }
+    async function togglePort(port) {
+      await fetch('/api/meraki/port-toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ port })
+      });
+      if (window.loadPage) await window.loadPage();
+    }
+    async function poll() {
+      const res = await fetch('/api/telemetry');
+      window.telemetry = await res.json();
+      const clock = document.getElementById('sideClock');
+      if (clock) clock.textContent = `UTC ${new Date().toISOString().slice(11, 19)}`;
+      if (window.renderPage) window.renderPage(window.telemetry);
+    }
+    window.loadPage = poll;
+    poll();
+    setInterval(poll, 3000);
+  </script>
+</body>
+</html>

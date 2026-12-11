@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid cols-2" id="camCards"></section>
+<section class="card">
+  <h2>Riwayat Akses AccessDoor-Solution-MainRack</h2>
+  <table>
+    <thead><tr><th>Waktu (UTC)</th><th>Badge</th><th>Pemegang</th><th>Pintu</th><th>Hasil</th></tr></thead>
+    <tbody id="doorLogs"></tbody>
+  </table>
+</section>
+<script>
+window.renderPage = (d) => {
+  document.getElementById('camCards').innerHTML = Object.entries(d.cameras).map(([name, c]) => `
+    <div class="card">
+      <h2>${name} (VLAN ${c.vlan})</h2>
+      <div class="kpi">${c.rtsp} · ${c.fps} fps</div>
+      <div class="muted">Bitrate ${c.bitrate_kbps} kbps · Sisa HDD NVR ${c.hdd_free_pct}%</div>
+      <div style="margin-top:10px;"><span class="pill ${c.tamper ? 'crit' : 'ok'}">${c.tamper ? 'TAMPER ALERT' : 'CLEAR'}</span></div>
+    </div>
+  `).join('');
+  document.getElementById('doorLogs').innerHTML = d.access_door.logs.map(l => {
+    const cls = l.result === 'FORCED' ? 'crit' : 'ok';
+    return `<tr><td><code>${l.ts}</code></td><td><code>${l.badge}</code></td><td>${l.holder}</td><td>${l.door}</td><td><span class="pill ${cls}">${l.result}</span></td></tr>`;
+  }).join('');
+};
+</script>
+{% endblock %}
